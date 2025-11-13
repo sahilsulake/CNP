@@ -1,0 +1,103 @@
+﻿// UDP Server Program (Receiver)
+// This program receives a file in small packets using UDP.
+// It writes the received data into a file named "received_file.txt".
+// Since UDP does NOT guarantee delivery, an "EOF" message is sent to mark the end.
+
+import java.net.*;
+import java.io.*;
+
+public class UDPServer {
+    public static void main(String[] args) throws Exception {
+
+        // Step 1: Create DatagramSocket to listen on port 9876
+        DatagramSocket socket = new DatagramSocket(9876);
+        System.out.println("UDP Server running... Waiting for file...");
+
+        // Step 2: Prepare a buffer to store received packet data
+        byte[] receiveBuffer = new byte[1024];
+
+        // Step 3: Create a file output stream to save incoming data
+        FileOutputStream fos = new FileOutputStream("received_file.txt");
+
+        while (true) {
+            // Step 4: Create a packet to receive data into the buffer
+            DatagramPacket packet = new DatagramPacket(receiveBuffer, receiveBuffer.length);
+
+            // Step 5: Receive packet from client
+            socket.receive(packet);
+
+            // Step 6: Convert received bytes to String (to check for EOF)
+            String data = new String(packet.getData(), 0, packet.getLength());
+
+            // Step 7: Check for End-of-File message
+            if (data.equals("EOF")) {
+                System.out.println("File received successfully!");
+                break; // stop receiving
+            }
+
+            // Step 8: Write received bytes into file
+            fos.write(packet.getData(), 0, packet.getLength());
+        }
+
+        // Step 9: Close all resources
+        fos.close();
+        socket.close();
+        System.out.println("Server closed.");
+    }
+}
+
+
+
+
+// UDP Client Program (Sender)
+// This program reads a file from disk (example.txt)
+// and sends it to the UDP server in small packets.
+// Finally, an "EOF" message is sent to indicate file completion.
+
+import java.net.*;
+import java.io.*;
+
+public class UDPClient {
+    public static void main(String[] args) throws Exception {
+
+        // Step 1: Create DatagramSocket for sending packets
+        DatagramSocket socket = new DatagramSocket();
+
+        // Step 2: Server IP address (localhost = same computer)
+        InetAddress serverIP = InetAddress.getByName("localhost");
+
+        // Step 3: Open the file that will be sent to server
+        FileInputStream fis = new FileInputStream("example.txt");
+
+        // Step 4: Buffer to read file in chunks of 1024 bytes
+        byte[] sendBuffer = new byte[1024];
+        int bytesRead;
+
+        System.out.println("Sending file to server...");
+
+        // Step 5: Read file and send each chunk as UDP packet
+        while ((bytesRead = fis.read(sendBuffer)) != -1) {
+
+            // Create packet with actual bytes read
+            DatagramPacket sendPacket = new DatagramPacket(
+                    sendBuffer, bytesRead, serverIP, 9876);
+
+            // Send packet to server
+            socket.send(sendPacket);
+
+            // Slight delay to prevent packet loss in UDP
+            Thread.sleep(10);
+        }
+
+        // Step 6: Send "EOF" message to indicate file transfer completed
+        byte[] endMsg = "EOF".getBytes();
+        DatagramPacket endPacket = new DatagramPacket(endMsg, endMsg.length, serverIP, 9876);
+        socket.send(endPacket);
+
+        System.out.println("File sent successfully.");
+
+        // Step 7: Close resources
+        fis.close();
+        socket.close();
+    }
+}

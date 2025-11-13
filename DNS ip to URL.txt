@@ -1,0 +1,94 @@
+import socket
+
+def iptourl(ip_address):
+    url = socket.gethostbyaddr(ip_address)
+    return url[0]
+    
+def urltoip(url):
+    ip_address = socket.gethostbyname(url)
+    return ip_address
+
+while True:
+    print("DNS Lookup Program:")
+    print("1. IP to URL.")
+    print("2. URL to IP.")
+    print("3.Exit.")
+    
+    choice = input("Enter your choice:")
+    
+    if choice == "1":
+        ip_address = input("Enter IP address:")
+        url = iptourl(ip_address)
+        print("URL for IP address ", url)
+        
+    elif choice == "2":
+        url = input("Enter the URL:")
+        ip_address = urltoip(url)
+        print("IP address for URL ", ip_address)
+        
+    elif choice == "3":
+        break
+    
+    else:
+        print("Please enter correct choice.")
+
+# ---------------------------------------------------------
+#               CODE EXPLANATION (COMMENTS)
+# ---------------------------------------------------------
+
+# import socket
+# - This imports Python's socket library which contains functions for DNS lookup.
+
+# def iptourl(ip_address):
+# - This function performs Reverse DNS lookup:
+#   IP Address → URL (hostname)
+# - gethostbyaddr(ip_address) returns a tuple (hostname, aliaslist, ipaddrlist)
+# - url[0] returns only the hostname.
+
+# def urltoip(url):
+# - This function performs Forward DNS lookup:
+#   URL → IP Address
+# - gethostbyname(url) returns the IP address of the given domain name.
+
+# while True:
+# - Creates an infinite loop to repeatedly show the menu until user exits.
+
+# print("DNS Lookup Program:")
+# - Displays the program menu options.
+
+# choice = input("Enter your choice:")
+# - Takes user input for selecting an option.
+
+# if choice == "1":
+# - User wants to convert IP → URL.
+
+# ip_address = input("Enter IP address:")
+# - Takes an IP address as input.
+
+# url = iptourl(ip_address)
+# - Calls the iptourl() function to get hostname.
+
+# print("URL for IP address ", url)
+# - Prints the resolved hostname.
+
+# elif choice == "2":
+# - User wants URL → IP.
+
+# url = input("Enter the URL:")
+# - Takes the URL from user.
+
+# ip_address = urltoip(url)
+# - Calls urltoip() to get the IP address.
+
+# print("IP address for URL ", ip_address)
+# - Displays the resolved IP.
+
+# elif choice == "3":
+# - Exits the program by breaking the loop.
+
+# else:
+# - Handles wrong input values.
+
+# This program demonstrates both:
+# 1. Forward DNS Lookup: URL → IP (gethostbyname)
+# 2. Reverse DNS Lookup: IP → URL (gethostbyaddr)

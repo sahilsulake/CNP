@@ -1,0 +1,95 @@
+﻿// TCP Server Program - Receives a file from the client and saves it.
+// This program listens on port 5678, accepts a connection,
+// receives file bytes, and writes them into a new file.
+
+import java.io.*;
+import java.net.*;
+
+public class TCPServer {
+    public static void main(String[] args) {
+        try {
+            // Step 1: Create the ServerSocket to listen on port 5678
+            // Server waits here until a client connects
+            ServerSocket ss = new ServerSocket(5678);
+            System.out.println("Server is running... Waiting for client connection...");
+
+            // Step 2: Accept the client's connection request
+            Socket s = ss.accept();
+            System.out.println("Client connected.");
+
+            // Step 3: Get input stream from the client to receive file data
+            InputStream is = s.getInputStream();
+
+            // Step 4: Create a file to save the received data
+            FileOutputStream fos = new FileOutputStream("received_file.txt");
+
+            // Step 5: Read the file data in chunks (buffers)
+            byte[] buffer = new byte[1024];
+            int bytesRead;
+
+            // Read until the client stops sending data (read returns -1)
+            while ((bytesRead = is.read(buffer)) != -1) {
+                fos.write(buffer, 0, bytesRead);  // Write bytes to output file
+            }
+
+            System.out.println("File received and saved as 'received_file.txt'.");
+
+            // Step 6: Close all streams and sockets
+            fos.close();
+            is.close();
+            s.close();
+            ss.close();
+
+            System.out.println("Server closed.");
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+    }
+}
+
+
+
+
+// TCP Client Program - Sends a file to the server.
+// This program reads "text.txt", connects to server on port 5678,
+// sends the file in chunks, and then closes the connection.
+
+import java.io.*;
+import java.net.*;
+
+public class TCPClient {
+    public static void main(String[] args) {
+        try {
+            // Step 1: Connect to the server running on localhost, port 5678
+            Socket s = new Socket("localhost", 5678);
+            System.out.println("Connected to server.");
+
+            // Step 2: Open the file that we want to send
+            File file = new File("text.txt");   // File to send
+            FileInputStream fin = new FileInputStream(file);
+
+            // Step 3: Get the output stream of the socket to send file data
+            OutputStream os = s.getOutputStream();
+
+            // Step 4: Create a buffer and send the file in chunks
+            byte[] buffer = new byte[1024];
+            int bytesRead;
+
+            // Read the file in chunks and send each chunk to the server
+            while ((bytesRead = fin.read(buffer)) != -1) {
+                os.write(buffer, 0, bytesRead);
+            }
+
+            // Step 5: Ensures all data is actually sent out
+            os.flush();
+            System.out.println("File sent successfully.");
+
+            // Step 6: Close all streams and socket
+            fin.close();
+            os.close();
+            s.close();
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+    }
+}

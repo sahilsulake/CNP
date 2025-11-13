@@ -1,0 +1,67 @@
+﻿// UDP Server Program
+// This program receives a message from a UDP client
+//server
+import java.net.*;
+
+public class UDPserver {
+    public static void main(String[] args) throws Exception {
+
+        // Step 1: Create a DatagramSocket to listen on port 9876
+        DatagramSocket s = new DatagramSocket(9876);
+        System.out.println("UDP Server running...");
+
+        // Step 2: Create a byte array (buffer) to store incoming data
+        byte[] buf = new byte[1024];
+
+        // Step 3: Create an empty packet to receive data
+        DatagramPacket p = new DatagramPacket(buf, buf.length);
+
+        // Step 4: Receive data from client (blocking call)
+        s.receive(p);
+
+        // Step 5: Convert received bytes into string
+        String receivedMsg = new String(p.getData(), 0, p.getLength());
+
+        // Step 6: Print the received message
+        System.out.println("Received: " + receivedMsg);
+
+        // Step 7: Close the socket
+        s.close();
+    }
+}
+CLIENT:
+// UDP Client Program
+// This program sends a message to UDP server running on localhost
+
+import java.net.*;
+
+public class UDPclient {
+    public static void main(String[] args) throws Exception {
+
+        // Step 1: Create a DatagramSocket (no need to bind a port)
+        DatagramSocket s = new DatagramSocket();
+
+        // Step 2: Message to send to the server
+        String msg = "Hello UDP Server";
+
+        // Step 3: Convert message to byte array
+        byte[] buf = msg.getBytes();
+
+        // Step 4: Get IP address of server (localhost = 127.0.0.1)
+        InetAddress ip = InetAddress.getByName("localhost");
+
+        // Step 5: Create datagram packet with:
+        // - message bytes
+        // - message length
+        // - server IP address
+        // - server port (9876)
+        DatagramPacket p = new DatagramPacket(buf, buf.length, ip, 9876);
+
+        // Step 6: Send packet to server
+        System.out.println("Sending: " + msg);
+        s.send(p);
+
+        // Step 7: Close the socket
+        s.close();
+    }
+}
